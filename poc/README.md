@@ -12,6 +12,7 @@ cloud credentials, AWS resources, or a hosted/paid model API.
 ## Contents
 
 - [What the POC does](#what-the-poc-does)
+- [Data flow and architecture](#data-flow-and-architecture)
 - [Requirements](#requirements)
 - [Windows setup](#windows-setup)
 - [Start the POC](#start-the-poc)
@@ -49,6 +50,80 @@ Search uses SQLite FTS5 keyword matching, not vector embeddings or semantic
 search. It retrieves up to five matching documents. The local model receives
 those excerpts and is instructed not to diagnose or provide treatment
 guidance.
+
+## Data flow and architecture
+
+The standalone dashboard includes an **Architecture & data flow** panel. Its
+**Local POC flow** view shows the actual CSV ingestion and question-answering
+paths in this demo. Select a stage to see its responsibilities and key
+implementation details. The **Full COA architecture** view is a reference for
+the AWS product; it is not provisioned or called by the local POC.
+
+### Local POC data flow
+
+```mermaid
+flowchart LR
+    user[Demo user]
+    csv[Local CSV file]
+    sample[Public MTS-Dialog sample]
+    ui[React dashboard<br/>127.0.0.1:5176]
+    api[Local Python API<br/>127.0.0.1:8008]
+    worker[Background ingestion worker]
+    db[(SQLite<br/>records, jobs, events)]
+    docs[Generated Markdown files]
+    fts[(SQLite FTS5 index)]
+    ollama[Local Ollama model]
+    graph[Browser lineage graph]
+
+    user -->|selects| csv
+    csv -->|upload| ui
+    ui -->|POST /api/upload| api
+    user -->|requests sample| ui
+    ui -->|POST /api/sample| api
+    api -->|downloads at run time| sample
+    sample --> api
+    api -->|queues job| worker
+    worker -->|records and progress| db
+    worker -->|converts row to Markdown| docs
+    worker -->|indexes document text| fts
+
+    ui -.->|polls status, records, documents| api
+    db -.->|records, documents, job state| api
+    api -.->|dashboard updates| ui
+    ui -->|renders API-supplied lineage| graph
+
+    user -->|asks a question| ui
+    ui -->|POST /api/query| api
+    api -->|keyword search, up to 5 documents| fts
+    fts -->|matched excerpts| api
+    api -->|local inference| ollama
+    ollama -->|answer| api
+    api -->|answer and source titles| ui
+```
+
+### Local workflow stages
+
+| Stage | What happens | Output / boundary |
+| --- | --- | --- |
+| 1. Select source | Upload one CSV from the browser, or ask the API to download the pinned public MTS-Dialog test sample. | CSV content is sent to the loopback API; the sample is fetched by the API at request time. |
+| 2. Validate and queue | The API checks the required columns and row/size limits, records an event, and starts a background job. | Invalid inputs return an error; accepted rows are processed by one in-process worker. |
+| 3. Convert | Each accepted row becomes a structured record and a Markdown document built from its note section and dialogue. | Records and job/event state go to SQLite; Markdown files go to the local documents directory. |
+| 4. Index | The generated document title and content are added to SQLite FTS5. | The dashboard reports job progress and indexed-document totals. |
+| 5. Retrieve | A question is matched lexically against FTS5; up to five documents and bounded excerpts are selected. | No matching documents results in an explicit no-match response. |
+| 6. Answer | The API sends retrieved excerpts to Ollama running locally and returns the answer with source titles. | No hosted model API is used; inference depends on the local model being available. |
+| 7. Explore | The UI polls status and displays records, documents, activity, and a lineage graph. | The graph is derived from stored source/job/record/document relationships; it is not a clinical knowledge graph. |
+
+### Full COA platform architecture
+
+The full product has independent structured and unstructured scanning
+pipelines, plus ontology/model induction, metrics, and query serving.
+The detailed AWS service flows and numbered diagram are maintained in the
+[full architecture guide](../external-docs/content/architecture.md); the
+[architecture diagram](../external-docs/public/architecture.png) can also be
+opened directly. Those AWS services are **not** required or used by this local
+POC. The table in
+[AWS service substitutions and limitations](#aws-service-substitutions-and-limitations)
+explains what the POC uses instead and what is not reproduced.
 
 ## Requirements
 

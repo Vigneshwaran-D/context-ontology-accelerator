@@ -29,6 +29,12 @@ const LocalPocGraph = lazy(() =>
   })),
 );
 
+const LocalPocArchitecture = lazy(() =>
+  import("./LocalPocArchitecture").then(({ LocalPocArchitecture: View }) => ({
+    default: View,
+  })),
+);
+
 interface ModelStatus {
   connected: boolean;
   available: boolean;
@@ -99,6 +105,7 @@ function LocalPocApp() {
   const [datasetView, setDatasetView] = useState<"records" | "documents">(
     "records",
   );
+  const [architectureLoaded, setArchitectureLoaded] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
@@ -582,6 +589,32 @@ function LocalPocApp() {
               jobs={status?.jobs ?? []}
             />
           </Suspense>
+
+          <details
+            className="poc-architecture"
+            onToggle={(event) => {
+              if (event.currentTarget.open) setArchitectureLoaded(true);
+            }}
+          >
+            <summary>
+              <span>Architecture &amp; data flow</span>
+              <small>
+                Explore the local pipeline and the full COA architecture stage
+                by stage
+              </small>
+            </summary>
+            {architectureLoaded && (
+              <Suspense
+                fallback={
+                  <Box color="text-body-secondary">
+                    Loading architecture diagrams…
+                  </Box>
+                }
+              >
+                <LocalPocArchitecture />
+              </Suspense>
+            )}
+          </details>
 
           <Container
             header={
