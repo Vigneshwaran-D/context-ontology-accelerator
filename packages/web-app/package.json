@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "poc": "vite --config vite.local-poc.config.ts",
+    "poc:build": "vite build --config vite.local-poc.config.ts",
     "prebuild": "node scripts/pack-mcp-proxy.mjs",
     "pack:mcp-proxy": "node scripts/pack-mcp-proxy.mjs",
     "build": "tsc && vite build",

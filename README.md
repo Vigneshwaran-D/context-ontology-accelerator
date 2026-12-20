@@ -46,6 +46,13 @@ make test       # run unit tests
 
 **Full developer guide:** [external-docs/content/getting-started.md](external-docs/content/getting-started.md)
 
+### Local POC (no AWS account)
+
+The local POC demonstrates CSV ingestion, Markdown conversion, local search, and
+local-model querying with an attributed MTS-Dialog sample. It uses SQLite and
+Ollama instead of the deployed AWS services; it is not a full production
+replacement. See the [POC setup and service mapping](poc/README.md).
+
 ## Repository Structure
 
 ```

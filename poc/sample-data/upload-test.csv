@@ -1,0 +1,4 @@
+ID,section_header,section_text,dialogue
+DEMO-001,TEST,"Synthetic test data only; not a real patient record. Reference item: blue umbrella.","Visitor: I left a blue umbrella in the lobby. Staff: I will check the lost-and-found."
+DEMO-002,TEST,"Synthetic test data only; not a real patient record. Reference item: red notebook.","Visitor: I cannot find my red notebook. Staff: The reception desk has a notebook matching that description."
+DEMO-003,TEST,"Synthetic test data only; not a real patient record. Reference item: green water bottle.","Visitor: I left a green water bottle by the meeting room. Staff: I will check the room."
