@@ -87,6 +87,7 @@ function GraphCanvas({
         <Background variant={BackgroundVariant.Dots} gap={18} size={1} />
         <Controls />
         <MiniMap<LocalGraphNode>
+          style={{ width: 150, height: 100 }}
           nodeColor={(node) => LOCAL_GRAPH_COLORS[node.data.kind].border}
           maskColor="rgba(248, 250, 252, 0.65)"
         />
