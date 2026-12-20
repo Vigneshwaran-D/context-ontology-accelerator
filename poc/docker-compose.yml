@@ -7,7 +7,7 @@ services:
       POC_HOST: 0.0.0.0
       POC_DATA_DIR: /app/data
       OLLAMA_BASE_URL: http://ollama:11434
-      OLLAMA_MODEL: qwen3-vl:4b-instruct
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3-vl:4b-instruct}
     ports:
       - "127.0.0.1:8008:8008"
     volumes:
